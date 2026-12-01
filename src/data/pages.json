@@ -14,6 +14,13 @@
     "icon": "ClipboardPaste"
   },
   {
+    "slug": "background-remover",
+    "title": "Background Remover",
+    "description": "Remove image backgrounds locally in your browser using BiRefNet Lite.",
+    "type": "page",
+    "icon": "Eraser"
+  },
+  {
     "slug": "qr-code",
     "title": "QR Code Suite",
     "description": "Generate QR codes from text or scan QR codes using your device camera.",

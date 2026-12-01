@@ -1,0 +1,562 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import pages from "../data/pages.json";
+import { Button } from "@/components/starwind/button";
+import { Input } from "@/components/starwind/input";
+
+const page = pages.find((p) => p.slug === "background-remover")!;
+---
+
+<BaseLayout title={`${page.title} - Rafif Muchsin`} description={page.description}>
+  <div class="max-w-4xl mx-auto px-6 py-12 flex flex-col gap-6">
+    <div class="text-center max-w-xl mx-auto mb-2">
+      <h1 class="text-2xl lg:text-3xl font-bold tracking-tight mb-2">
+        {page.title}
+      </h1>
+      <p class="text-sm text-muted-foreground">
+        {page.description}
+      </p>
+    </div>
+
+    <!-- Local Cache & Privacy Notice -->
+    <div class="border border-border rounded-xl bg-card px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted-foreground">
+      <div class="flex items-start sm:items-center gap-2.5">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-foreground shrink-0 mt-0.5 sm:mt-0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>
+          Runs 100% locally in your browser via WebGPU or WASM. On first use, the BiRefNet Lite model (~94 MB fp16, or ~183 MB fp32 on WASM) is downloaded from Hugging Face and cached locally in your browser.
+        </span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+        <span id="cache-badge" class="px-2 py-0.5 rounded-md bg-muted text-foreground font-mono text-[11px] whitespace-nowrap">
+          Not cached
+        </span>
+        <button
+          id="btn-clear-cache"
+          type="button"
+          class="hidden text-muted-foreground hover:text-foreground underline cursor-pointer whitespace-nowrap"
+        >
+          Clear cache
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <!-- Container A: Dropzone -->
+      <div id="dropzone-wrapper" class="md:col-span-3">
+        <div
+          id="dropzone"
+          class="flex flex-col items-center justify-center min-h-87.5 border-2 border-dashed border-border rounded-xl bg-card hover:bg-muted hover:border-outline transition-all cursor-pointer p-8 relative"
+        >
+          <input type="file" id="file-input" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" />
+          <div class="text-center flex flex-col items-center gap-3 select-none pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+            <span class="text-sm font-semibold text-foreground">Paste, Drag, or Click to Upload</span>
+            <span class="text-xs text-muted-foreground">Press Ctrl+V from anywhere, drag an image here, or browse</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Container B: Preview Card -->
+      <div id="preview-wrapper" class="md:col-span-2 hidden">
+        <div class="border border-border rounded-xl bg-card p-6 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-foreground">Preview</h3>
+            <div class="flex items-center gap-1.5">
+              <Button id="btn-view-result" variant="default" size="sm" class="h-7 px-2.5 text-xs font-medium cursor-pointer">
+                Result
+              </Button>
+              <Button id="btn-view-original" variant="outline" size="sm" class="h-7 px-2.5 text-xs font-medium cursor-pointer">
+                Original
+              </Button>
+            </div>
+          </div>
+
+          <div
+            id="preview-stage"
+            class="relative border border-border rounded-lg overflow-hidden preview-checkered flex items-center justify-center p-4 min-h-64"
+          >
+            <img id="preview-image" src="" alt="Background removal preview" class="max-h-112.5 object-contain max-w-full" />
+
+            <!-- Processing / Model Download Overlay -->
+            <div
+              id="processing-overlay"
+              class="hidden absolute inset-0 bg-background/85 backdrop-blur-xs flex-col items-center justify-center gap-3 p-6 text-center [&:not(.hidden)]:flex"
+            >
+              <div class="w-6 h-6 rounded-full border-2 border-foreground border-t-transparent animate-spin"></div>
+              <p id="status-text" class="text-xs font-medium text-foreground">
+                Initializing model...
+              </p>
+              <div id="progress-track" class="w-full max-w-xs h-1.5 bg-muted rounded-full overflow-hidden hidden">
+                <div id="progress-bar" class="h-full bg-foreground" style="width: 0%"></div>
+              </div>
+              <p id="status-subtext" class="text-[11px] text-muted-foreground font-mono"></p>
+            </div>
+          </div>
+
+          <div id="error-banner" class="hidden rounded-lg border border-error/40 bg-error/10 px-3 py-2 text-xs text-error"></div>
+        </div>
+      </div>
+
+      <!-- Container C: Metadata & Export Actions -->
+      <div id="settings-wrapper" class="md:col-span-1 hidden flex-col gap-4 [&:not(.hidden)]:flex">
+        <!-- Details -->
+        <div class="border border-border rounded-xl bg-card p-5 flex flex-col gap-4">
+          <h3 class="text-sm font-semibold text-foreground">Details</h3>
+          <div class="flex flex-col gap-2.5 text-xs">
+            <div class="flex justify-between py-1.5 border-b border-border">
+              <span class="text-muted-foreground">Dimensions</span>
+              <span id="meta-dimensions" class="font-medium text-foreground font-mono">-</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-border">
+              <span class="text-muted-foreground">File Size</span>
+              <span id="meta-size" class="font-medium text-foreground font-mono">-</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-border">
+              <span class="text-muted-foreground">Backend</span>
+              <span id="meta-backend" class="font-medium text-foreground font-mono">-</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-border">
+              <span class="text-muted-foreground">Inference</span>
+              <span id="meta-duration" class="font-medium text-foreground font-mono">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Settings & Actions -->
+        <div class="border border-border rounded-xl bg-card p-5 flex flex-col gap-4">
+          <h3 class="text-sm font-semibold text-foreground">Export Settings</h3>
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label for="filename-input" class="text-xs text-muted-foreground">Filename</label>
+              <Input
+                id="filename-input"
+                value="removed-bg"
+                size="sm"
+                class="text-xs"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="bg-select" class="text-xs text-muted-foreground">Background</label>
+              <select
+                id="bg-select"
+                class="h-8 w-full rounded-md border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-outline"
+              >
+                <option value="transparent">Transparent</option>
+                <option value="#000000">Black (#000000)</option>
+                <option value="#ffffff">White (#ffffff)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="quality-select" class="text-xs text-muted-foreground">Quality (WebP / JPG)</label>
+              <select
+                id="quality-select"
+                class="h-8 w-full rounded-md border border-border bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-outline"
+              >
+                <option value="1">100% (Max)</option>
+                <option value="0.9" selected>90% (High)</option>
+                <option value="0.8">80% (Balanced)</option>
+                <option value="0.6">60% (Compact)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-2 pt-2">
+              <Button
+                id="btn-download-png"
+                variant="default"
+                size="sm"
+                class="w-full font-semibold cursor-pointer"
+                disabled
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Download PNG
+              </Button>
+              <Button
+                id="btn-download-webp"
+                variant="outline"
+                size="sm"
+                class="w-full font-semibold cursor-pointer"
+                disabled
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Download WebP
+              </Button>
+              <Button
+                id="btn-download-jpg"
+                variant="outline"
+                size="sm"
+                class="w-full font-semibold cursor-pointer"
+                disabled
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Download JPG
+              </Button>
+
+              <Button
+                id="btn-reset"
+                variant="error"
+                size="sm"
+                class="w-full font-semibold mt-2 cursor-pointer"
+              >
+                Reset Image
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .preview-checkered {
+    background-color: #18181b;
+    background-image:
+      linear-gradient(45deg, #27272a 25%, transparent 25%),
+      linear-gradient(-45deg, #27272a 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #27272a 75%),
+      linear-gradient(-45deg, transparent 75%, #27272a 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+  }
+</style>
+
+<script>
+  import { readImageFile } from "../utils/paste-image/reader";
+  import {
+    loadBiRefNet,
+    isModelCached,
+    clearModelCache,
+    type ModelLoadProgress,
+  } from "../utils/background-remover/loader";
+  import {
+    removeBackground,
+    exportProcessedCanvas,
+  } from "../utils/background-remover/processor";
+
+  const dropzone = document.getElementById("dropzone")!;
+  const fileInput = document.getElementById("file-input") as HTMLInputElement;
+  const dropzoneWrapper = document.getElementById("dropzone-wrapper")!;
+
+  const previewWrapper = document.getElementById("preview-wrapper")!;
+  const previewStage = document.getElementById("preview-stage")!;
+  const previewImage = document.getElementById("preview-image") as HTMLImageElement;
+  const processingOverlay = document.getElementById("processing-overlay")!;
+  const statusText = document.getElementById("status-text")!;
+  const statusSubtext = document.getElementById("status-subtext")!;
+  const progressTrack = document.getElementById("progress-track")!;
+  const progressBar = document.getElementById("progress-bar")!;
+  const errorBanner = document.getElementById("error-banner")!;
+
+  const settingsWrapper = document.getElementById("settings-wrapper")!;
+  const metaDimensions = document.getElementById("meta-dimensions")!;
+  const metaSize = document.getElementById("meta-size")!;
+  const metaBackend = document.getElementById("meta-backend")!;
+  const metaDuration = document.getElementById("meta-duration")!;
+
+  const cacheBadge = document.getElementById("cache-badge")!;
+  const btnClearCache = document.getElementById("btn-clear-cache")!;
+
+  const btnViewResult = document.getElementById("btn-view-result") as HTMLButtonElement;
+  const btnViewOriginal = document.getElementById("btn-view-original") as HTMLButtonElement;
+
+  const filenameInput = document.getElementById("filename-input") as HTMLInputElement;
+  const bgSelect = document.getElementById("bg-select") as HTMLSelectElement;
+  const qualitySelect = document.getElementById("quality-select") as HTMLSelectElement;
+  const btnDownloadPng = document.getElementById("btn-download-png") as HTMLButtonElement;
+  const btnDownloadWebp = document.getElementById("btn-download-webp") as HTMLButtonElement;
+  const btnDownloadJpg = document.getElementById("btn-download-jpg") as HTMLButtonElement;
+  const btnReset = document.getElementById("btn-reset")!;
+
+  let originalDataUrl = "";
+  let resultDataUrl = "";
+  let resultCanvas: HTMLCanvasElement | null = null;
+  let activeView: "result" | "original" = "result";
+
+  let modelIsCached = false;
+
+  async function refreshCacheBadge() {
+    modelIsCached = await isModelCached();
+    if (modelIsCached) {
+      cacheBadge.textContent = "Cached locally";
+      btnClearCache.classList.remove("hidden");
+    } else {
+      cacheBadge.textContent = "Downloads on first use";
+      btnClearCache.classList.add("hidden");
+    }
+  }
+
+  function formatMB(bytes: number): string {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function updateProgressUI(info: ModelLoadProgress) {
+    if (info.status === "progress" && typeof info.progress === "number") {
+      const pct = Math.min(100, Math.max(0, info.progress));
+      progressTrack.classList.remove("hidden");
+      progressBar.style.width = `${pct.toFixed(0)}%`;
+
+      if (pct >= 100) {
+        statusText.textContent = "Initializing ONNX runtime...";
+        statusSubtext.textContent = "Preparing model in memory (may take a few seconds on CPU)";
+      } else {
+        statusText.textContent = modelIsCached
+          ? "Loading cached BiRefNet Lite model..."
+          : "Downloading BiRefNet Lite model...";
+        if (info.loaded && info.total) {
+          statusSubtext.textContent = `${formatMB(info.loaded)} / ${formatMB(info.total)} (${pct.toFixed(0)}%)`;
+        } else {
+          statusSubtext.textContent = `${pct.toFixed(0)}%`;
+        }
+      }
+    } else if (info.status === "done") {
+      progressTrack.classList.remove("hidden");
+      progressBar.style.width = "100%";
+      statusText.textContent = "Initializing ONNX runtime...";
+      statusSubtext.textContent = "Preparing model in memory...";
+    } else if (info.status === "initiate" && info.file) {
+      statusText.textContent = "Loading model files...";
+      statusSubtext.textContent = info.file;
+    } else if (info.status === "ready") {
+      statusText.textContent = "Running background removal...";
+      progressTrack.classList.add("hidden");
+      statusSubtext.textContent = "";
+    }
+  }
+
+  const DEFAULT_BTN_CLASSES = [
+    "bg-foreground",
+    "text-background",
+    "hover:bg-foreground/90",
+  ];
+  const OUTLINE_BTN_CLASSES = [
+    "dark:border-input",
+    "bg-background",
+    "dark:bg-input/30",
+    "hover:bg-muted",
+    "dark:hover:bg-input/50",
+    "hover:text-foreground",
+    "border",
+    "shadow-xs",
+  ];
+
+  function applyToggleStyle(btn: HTMLButtonElement, active: boolean) {
+    if (active) {
+      btn.classList.remove(...OUTLINE_BTN_CLASSES);
+      btn.classList.add(...DEFAULT_BTN_CLASSES);
+    } else {
+      btn.classList.remove(...DEFAULT_BTN_CLASSES);
+      btn.classList.add(...OUTLINE_BTN_CLASSES);
+    }
+  }
+
+  function setViewMode(mode: "result" | "original") {
+    activeView = mode;
+    const isResult = mode === "result" && Boolean(resultDataUrl);
+    previewImage.src = isResult ? resultDataUrl : originalDataUrl;
+    applyToggleStyle(btnViewResult, isResult);
+    applyToggleStyle(btnViewOriginal, !isResult);
+    updatePreviewBackground();
+  }
+
+  function updatePreviewBackground() {
+    if (activeView === "original" || bgSelect.value === "transparent") {
+      previewStage.classList.add("preview-checkered");
+      previewStage.style.backgroundColor = "";
+    } else {
+      previewStage.classList.remove("preview-checkered");
+      previewStage.style.backgroundColor = bgSelect.value;
+    }
+  }
+
+  function setButtonDisabled(btn: HTMLButtonElement, disabled: boolean) {
+    btn.disabled = disabled;
+    if (disabled) {
+      btn.setAttribute("data-disabled", "");
+      btn.setAttribute("aria-disabled", "true");
+    } else {
+      btn.removeAttribute("data-disabled");
+      btn.removeAttribute("aria-disabled");
+    }
+  }
+
+  function setExportEnabled(enabled: boolean) {
+    setButtonDisabled(btnDownloadPng, !enabled);
+    setButtonDisabled(btnDownloadWebp, !enabled);
+    setButtonDisabled(btnDownloadJpg, !enabled);
+  }
+
+  function nextFrame(): Promise<void> {
+    return new Promise((resolve) =>
+      requestAnimationFrame(() => setTimeout(resolve, 0))
+    );
+  }
+
+  async function handleFile(file: File) {
+    errorBanner.classList.add("hidden");
+    errorBanner.textContent = "";
+    resultCanvas = null;
+    resultDataUrl = "";
+    setExportEnabled(false);
+
+    try {
+      const meta = await readImageFile(file);
+      originalDataUrl = meta.dataUrl;
+      previewImage.src = meta.dataUrl;
+      filenameInput.value = `${meta.baseName}-no-bg`;
+      metaDimensions.textContent = meta.dimensions;
+      metaSize.textContent = meta.sizeText;
+      metaBackend.textContent = "Loading...";
+      metaDuration.textContent = "-";
+
+      dropzoneWrapper.classList.add("hidden");
+      previewWrapper.classList.remove("hidden");
+      settingsWrapper.classList.remove("hidden");
+      processingOverlay.classList.remove("hidden");
+      statusText.textContent = "Preparing BiRefNet Lite...";
+      statusSubtext.textContent = "";
+      progressTrack.classList.add("hidden");
+      previewWrapper.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      await nextFrame();
+
+      const session = await loadBiRefNet(updateProgressUI);
+      metaBackend.textContent = `${session.device.toUpperCase()} (${session.dtype})`;
+      refreshCacheBadge();
+
+      statusText.textContent = "Removing background...";
+      progressTrack.classList.add("hidden");
+      statusSubtext.textContent = "Running 512x512 inference locally";
+      await nextFrame();
+
+      const result = await removeBackground(meta.img, session);
+      resultCanvas = result.canvas;
+      resultDataUrl = result.dataUrl;
+      metaDuration.textContent = `${result.durationMs} ms`;
+
+      setExportEnabled(true);
+      setViewMode("result");
+    } catch (err: any) {
+      console.error("Background removal failed:", err);
+      errorBanner.textContent =
+        err?.message || "Failed to process image. Please try another image or browser.";
+      errorBanner.classList.remove("hidden");
+      if (metaBackend.textContent === "Loading...") {
+        metaBackend.textContent = "Error";
+      }
+    } finally {
+      processingOverlay.classList.add("hidden");
+    }
+  }
+
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("border-outline", "bg-muted");
+  });
+
+  dropzone.addEventListener("dragleave", () => {
+    dropzone.classList.remove("border-outline", "bg-muted");
+  });
+
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("border-outline", "bg-muted");
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0) {
+      handleFile(files[0]);
+    }
+  });
+
+  fileInput.addEventListener("change", () => {
+    const files = fileInput.files;
+    if (files && files.length > 0) {
+      handleFile(files[0]);
+    }
+  });
+
+  document.addEventListener("paste", (e) => {
+    if (dropzoneWrapper.classList.contains("hidden")) return;
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith("image/")) {
+        const file = items[i].getAsFile();
+        if (file) {
+          handleFile(file);
+          break;
+        }
+      }
+    }
+  });
+
+  btnViewResult.addEventListener("click", () => {
+    if (resultDataUrl) setViewMode("result");
+  });
+
+  btnViewOriginal.addEventListener("click", () => {
+    if (originalDataUrl) setViewMode("original");
+  });
+
+  bgSelect.addEventListener("change", updatePreviewBackground);
+
+  btnDownloadPng.addEventListener("click", () => {
+    if (resultCanvas) {
+      exportProcessedCanvas(resultCanvas, "png", filenameInput.value, bgSelect.value);
+    }
+  });
+
+  btnDownloadWebp.addEventListener("click", () => {
+    if (resultCanvas) {
+      exportProcessedCanvas(
+        resultCanvas,
+        "webp",
+        filenameInput.value,
+        bgSelect.value,
+        parseFloat(qualitySelect.value)
+      );
+    }
+  });
+
+  btnDownloadJpg.addEventListener("click", () => {
+    if (resultCanvas) {
+      exportProcessedCanvas(
+        resultCanvas,
+        "jpg",
+        filenameInput.value,
+        bgSelect.value,
+        parseFloat(qualitySelect.value)
+      );
+    }
+  });
+
+  btnClearCache.addEventListener("click", async () => {
+    await clearModelCache();
+    await refreshCacheBadge();
+  });
+
+  btnReset.addEventListener("click", () => {
+    originalDataUrl = "";
+    resultDataUrl = "";
+    resultCanvas = null;
+    previewImage.src = "";
+    fileInput.value = "";
+    filenameInput.value = "removed-bg";
+    bgSelect.value = "transparent";
+    metaDimensions.textContent = "-";
+    metaSize.textContent = "-";
+    metaBackend.textContent = "-";
+    metaDuration.textContent = "-";
+    errorBanner.classList.add("hidden");
+    setExportEnabled(false);
+    updatePreviewBackground();
+
+    dropzoneWrapper.classList.remove("hidden");
+    previewWrapper.classList.add("hidden");
+    settingsWrapper.classList.add("hidden");
+  });
+
+  refreshCacheBadge();
+</script>
