@@ -5,6 +5,9 @@ import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   site: "https://tool.rafifmsn.com",
+  devToolbar: {
+    enabled: process.env.HIDE_TOOLBAR !== "true",
+  },
   vite: {
     plugins: [tailwindcss()],
   },

@@ -284,7 +284,7 @@ const page = pages.find((p) => p.slug === "latex-to-image")!;
       previewContainer.style.backgroundColor = "";
     } else {
       previewContainer.classList.remove("preview-checkered");
-      previewContainer.style.backgroundColor = state.isInverted ? "var(--card)" : "#ffffff";
+      previewContainer.style.backgroundColor = state.isInverted ? "#000000" : "#ffffff";
     }
   }
 
@@ -425,7 +425,7 @@ const page = pages.find((p) => p.slug === "latex-to-image")!;
       const height = innerHeight + padding * 2;
 
       const scale = format === "svg" ? 1 : parseInt(scaleSelect.value);
-      const mathBgColor = state.isTransparent ? "transparent" : (state.isInverted ? "#09090b" : "#ffffff");
+      const mathBgColor = state.isTransparent ? "transparent" : (state.isInverted ? "#000000" : "#ffffff");
       const mathTextColor = state.isInverted ? "#fafafa" : "#000000";
 
       // Update inner MathJax SVG sizing properties to use absolute pixels instead of relative font 'ex' units
