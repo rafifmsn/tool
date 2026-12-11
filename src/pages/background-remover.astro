@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import pages from "../data/pages.json";
 import { Button } from "@/components/starwind/button";
 import { Input } from "@/components/starwind/input";
+import RemixIcon from "@/components/RemixIcon.astro";
 
 const page = pages.find((p) => p.slug === "background-remover")!;
 ---
@@ -21,7 +22,7 @@ const page = pages.find((p) => p.slug === "background-remover")!;
     <!-- Local Cache & Privacy Notice -->
     <div class="border border-border rounded-xl bg-card px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted-foreground">
       <div class="flex items-start sm:items-center gap-2.5">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-foreground shrink-0 mt-0.5 sm:mt-0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <RemixIcon name="information-line" size={16} class="text-foreground shrink-0 mt-0.5 sm:mt-0" />
         <span>
           Runs 100% locally in your browser via WebGPU or WASM. On first use, the BiRefNet Lite model (~94 MB fp16, or ~183 MB fp32 on WASM) is downloaded from Hugging Face and cached locally in your browser.
         </span>
@@ -51,7 +52,7 @@ const page = pages.find((p) => p.slug === "background-remover")!;
         >
           <input type="file" id="file-input" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" />
           <div class="text-center flex flex-col items-center gap-3 select-none pointer-events-none">
-            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+            <RemixIcon name="eraser-line" size={36} class="text-muted-foreground" />
             <span class="text-sm font-semibold text-foreground">Paste, Drag, or Click to Upload</span>
             <span class="text-xs text-muted-foreground">Press Ctrl+V from anywhere, drag an image here, or browse</span>
           </div>
@@ -171,7 +172,7 @@ const page = pages.find((p) => p.slug === "background-remover")!;
                 class="w-full font-semibold cursor-pointer"
                 disabled
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <RemixIcon name="download-2-line" size={14} />
                 Download PNG
               </Button>
               <Button
@@ -181,7 +182,7 @@ const page = pages.find((p) => p.slug === "background-remover")!;
                 class="w-full font-semibold cursor-pointer"
                 disabled
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <RemixIcon name="download-2-line" size={14} />
                 Download WebP
               </Button>
               <Button
@@ -191,7 +192,7 @@ const page = pages.find((p) => p.slug === "background-remover")!;
                 class="w-full font-semibold cursor-pointer"
                 disabled
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <RemixIcon name="download-2-line" size={14} />
                 Download JPG
               </Button>
 

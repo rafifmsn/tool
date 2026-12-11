@@ -1,6 +1,6 @@
 ---
 import SelectPrimitive from "@starwind-ui/astro/select";
-import Check from "@tabler/icons/outline/check.svg";
+import RemixIcon from "@/components/RemixIcon.astro";
 import type { HTMLAttributes } from "astro/types";
 import type { VariantProps } from "tailwind-variants";
 import { selectItem, selectItemIndicator, selectItemText } from "./variants";
@@ -41,7 +41,7 @@ const {
         data-slot="select-item-indicator"
       >
         <slot name="indicator">
-          <Check class="size-4" />
+          <RemixIcon name="check-line" size={16} class="size-4" />
         </slot>
       </SelectPrimitive.ItemIndicator>
     )

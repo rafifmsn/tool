@@ -14,7 +14,7 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.google(),
-      name: 'Inter',
+      name: 'Instrument Sans',
       cssVariable: '--font-sans',
       fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
       display: 'swap',

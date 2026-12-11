@@ -1,0 +1,28 @@
+---
+import ri from "@iconify-json/ri/icons.json";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"svg"> {
+  name: string;
+  size?: number | string;
+  class?: string;
+}
+
+const { name, size = 16, class: className = "", ...rest } = Astro.props;
+const icon = (ri.icons as Record<string, { body: string }>)[name];
+if (!icon) {
+  throw new Error(`Unknown Remix Icon: "${name}"`);
+}
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox={`0 0 ${ri.width ?? 24} ${ri.height ?? 24}`}
+  fill="currentColor"
+  aria-hidden="true"
+  class={className}
+  {...rest}
+  set:html={icon.body}
+/>

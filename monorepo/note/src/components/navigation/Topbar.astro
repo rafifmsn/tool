@@ -3,7 +3,7 @@
  * Topbar — app logo, sidebar toggle, preview toggle, export dropdown.
  */
 
-import { Eye, Columns2, CodeXml, PanelLeftClose, FileText, FileCode, Archive, ChevronDown } from "@lucide/astro";
+import RemixIcon from "../RemixIcon.astro";
 
 interface Props {
   subTitle?: string;
@@ -30,7 +30,7 @@ const { subTitle, showSidebarToggle = false, showEditorActions = false } = Astro
           id="sidebar-arrow" 
           class="text-sm leading-none block transition-transform duration-200"
         >
-          <PanelLeftClose size={14} />
+          <RemixIcon name="sidebar-fold-line" size={14} />
         </span>
       </button>
     )}
@@ -57,9 +57,9 @@ const { subTitle, showSidebarToggle = false, showEditorActions = false } = Astro
           aria-label="Toggle preview"
           title="Toggle preview"
         >
-          <span class="view-icon" data-mode="split"><Columns2 size={14} /></span>
-          <span class="view-icon" data-mode="editor"><CodeXml size={14} /></span>
-          <span class="view-icon" data-mode="preview"><Eye size={14} /></span>
+          <span class="view-icon" data-mode="split"><RemixIcon name="layout-column-line" size={14} /></span>
+          <span class="view-icon" data-mode="editor"><RemixIcon name="code-s-slash-line" size={14} /></span>
+          <span class="view-icon" data-mode="preview"><RemixIcon name="eye-line" size={14} /></span>
         </button>
  
         <div class="relative hidden" id="export-container">
@@ -68,7 +68,7 @@ const { subTitle, showSidebarToggle = false, showEditorActions = false } = Astro
             class="inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border hover:bg-muted transition-colors cursor-pointer"
           >
             <span>Export</span>
-            <ChevronDown size={12} class="opacity-60" />
+            <RemixIcon name="arrow-down-s-line" size={12} class="opacity-60" />
           </button>
  
           <div
@@ -76,17 +76,17 @@ const { subTitle, showSidebarToggle = false, showEditorActions = false } = Astro
             class="hidden absolute right-0 top-full mt-1 z-40 min-w-50 rounded-lg border border-border bg-popover p-1 shadow-lg fade-in"
           >
             <button class="export-option w-full flex items-center gap-2 rounded-md px-3 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer" data-action="md">
-              <FileText size={14} /> Download as Markdown
+              <RemixIcon name="file-text-line" size={14} /> Download as Markdown
             </button>
             <button class="export-option w-full flex items-center gap-2 rounded-md px-3 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer" data-action="pdf">
-              <FileCode size={14} /> Download as PDF
+              <RemixIcon name="file-code-line" size={14} /> Download as PDF
             </button>
             <div class="h-px bg-border my-1"></div>
             <button class="export-option w-full flex items-center gap-2 rounded-md px-3 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer" data-action="tab-zip">
-              <Archive size={14} /> Export Tab (ZIP)
+              <RemixIcon name="folder-zip-line" size={14} /> Export Tab (ZIP)
             </button>
             <button class="export-option w-full flex items-center gap-2 rounded-md px-3 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer" data-action="zip">
-              <Archive size={14} /> Export All (ZIP)
+              <RemixIcon name="folder-zip-line" size={14} /> Export All (ZIP)
             </button>
           </div>
         </div>

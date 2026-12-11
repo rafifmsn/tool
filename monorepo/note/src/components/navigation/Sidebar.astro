@@ -3,15 +3,7 @@
  * Sidebar — action buttons on top, tab bar, file list grouped by type below.
  */
 
-import {
-  SquarePen,
-  Trash2,
-  Plus,
-  Upload,
-  Columns3,
-  PencilRuler,
-  CheckSquare,
-} from "@lucide/astro";
+import RemixIcon from "../RemixIcon.astro";
 ---
 
 <aside
@@ -27,7 +19,7 @@ import {
       class="flex items-center gap-1 h-7 px-2 rounded-md text-xs font-medium bg-foreground text-background hover:bg-foreground/90 transition-colors cursor-pointer"
       title="New file"
     >
-      <Plus size={12} />
+      <RemixIcon name="add-line" size={12} />
       <span>New</span>
     </button>
     <button
@@ -35,7 +27,7 @@ import {
       class="flex items-center gap-1.5 h-7 px-2 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border hover:bg-muted transition-colors cursor-pointer"
       title="Upload files"
     >
-      <Upload size={12} />
+      <RemixIcon name="upload-2-line" size={12} />
       <span>Upload</span>
     </button>
     <button
@@ -43,7 +35,7 @@ import {
       class="flex items-center gap-1.5 h-7 px-2 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border hover:bg-muted transition-colors cursor-pointer"
       title="Tasks list"
     >
-      <CheckSquare size={12} />
+      <RemixIcon name="checkbox-line" size={12} />
       <span>Tasks</span>
     </button>
     <button
@@ -51,7 +43,7 @@ import {
       class="flex items-center gap-1.5 h-7 px-2 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border hover:bg-muted transition-colors cursor-pointer"
       title="Kanban board"
     >
-      <Columns3 size={12} />
+      <RemixIcon name="kanban-view" size={12} />
       <span>Kanban</span>
     </button>
     <button
@@ -59,7 +51,7 @@ import {
       class="flex items-center gap-1.5 h-7 px-2 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border hover:bg-muted transition-colors cursor-pointer"
       title="Quick scratchpad"
     >
-      <SquarePen size={12} />
+      <RemixIcon name="edit-box-line" size={12} />
       <span>Scratch</span>
     </button>
     <button
@@ -67,7 +59,7 @@ import {
       class="flex items-center gap-1.5 h-7 px-2 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border hover:bg-muted transition-colors cursor-pointer"
       title="More tools"
     >
-      <PencilRuler size={12} />
+      <RemixIcon name="tools-line" size={12} />
       <a href="https://tool.rafifmsn.com">More tools</a>
     </button>
   </div>
@@ -93,20 +85,7 @@ import {
       class="flex items-center justify-center gap-1.5 h-7 w-full rounded-md text-xs font-medium text-muted-foreground border border-border hover:bg-muted transition-colors cursor-pointer"
       title="Toggle file organization mode"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        ><path d="m16 3 4 4-4 4"></path><path d="M20 7H4a2 2 0 0 0-2 2v10"
-        ></path><path d="m8 21-4-4 4-4"></path><path
-          d="M4 17h16a2 2 0 0 0 2-2V5"></path></svg
-      >
+      <RemixIcon name="arrow-left-right-line" size={14} />
       <span>Move Files</span>
     </button>
     <button
@@ -114,7 +93,7 @@ import {
       class="flex items-center justify-center gap-1.5 h-7 w-full rounded-md text-xs font-medium text-error border border-error/30 hover:bg-error/10 transition-colors cursor-pointer"
       title="Delete all files and assets in current tab"
     >
-      <Trash2 size={14} />
+      <RemixIcon name="delete-bin-line" size={14} />
       <span>Delete All</span>
     </button>
   </div>
@@ -122,8 +101,8 @@ import {
 
 <!-- Hidden Blueprints for Dynamic Client Injection -->
 <div id="sidebar-icon-blueprints" class="hidden">
-  <div id="blueprint-edit"><SquarePen size={14} /></div>
-  <div id="blueprint-trash"><Trash2 size={14} /></div>
+  <div id="blueprint-edit"><RemixIcon name="edit-box-line" size={14} /></div>
+  <div id="blueprint-trash"><RemixIcon name="delete-bin-line" size={14} /></div>
 </div>
 
 <script>

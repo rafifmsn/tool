@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Topbar from "../components/navigation/Topbar.astro";
-import { Trash2, Download } from "@lucide/astro";
+import RemixIcon from "../components/RemixIcon.astro";
 ---
 
 <BaseLayout
@@ -16,7 +16,7 @@ import { Trash2, Download } from "@lucide/astro";
           class="flex items-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-error border border-error/30 hover:bg-error/10 transition-colors cursor-pointer"
           title="Clear scratchpad"
         >
-          <Trash2 size={12} />
+          <RemixIcon name="delete-bin-line" size={12} />
           <span>Clear</span>
         </button>
         <button
@@ -24,7 +24,7 @@ import { Trash2, Download } from "@lucide/astro";
           class="flex items-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border hover:bg-muted transition-colors cursor-pointer"
           title="Download as Markdown"
         >
-          <Download size={12} />
+          <RemixIcon name="download-2-line" size={12} />
           <span>Download</span>
         </button>
       </Topbar>

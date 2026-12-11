@@ -4,76 +4,76 @@
     "title": "Stopwatch",
     "description": "Stopwatch with lap timing, split tracking, and live title sync.",
     "type": "page",
-    "icon": "Timer"
+    "icon": "timer-line"
   },
   {
     "slug": "paste-image",
     "title": "Paste to Image",
     "description": "Paste an image from your clipboard to preview and download it instantly.",
     "type": "page",
-    "icon": "ClipboardPaste"
+    "icon": "clipboard-line"
   },
   {
     "slug": "background-remover",
     "title": "Background Remover",
     "description": "Remove image backgrounds locally in your browser using BiRefNet Lite.",
     "type": "page",
-    "icon": "Eraser"
+    "icon": "eraser-line"
   },
   {
     "slug": "qr-code",
     "title": "QR Code Suite",
     "description": "Generate QR codes from text or scan QR codes using your device camera.",
     "type": "page",
-    "icon": "QrCode"
+    "icon": "qr-code-line"
   },
   {
     "slug": "latex-to-image",
     "title": "LaTeX to Image",
     "description": "Convert LaTeX equations to high-quality PNG or JPG files.",
     "type": "page",
-    "icon": "Sigma"
+    "icon": "formula"
   },
   {
     "slug": "text-compare",
     "title": "Text Compare",
     "description": "Compare two text snippets side-by-side or unified with Git-style highlights.",
     "type": "page",
-    "icon": "Columns"
+    "icon": "layout-column-line"
   },
   {
     "slug": "document-viewer",
     "title": "Document Viewer",
     "description": "View local PDF, DOCX, and PPTX files in your browser with zoom and page controls.",
     "type": "page",
-    "icon": "FileText"
+    "icon": "file-text-line"
   },
   {
     "title": "Markdown Editor",
     "description": "Edit/preview markdown with latex, mermaid, tabs, file-management, and more.",
     "type": "external",
-    "icon": "FilePen",
+    "icon": "file-edit-line",
     "link": "https://note.rafifmsn.com"
   },
   {
     "title": "Kanban",
     "description": "Organize your workflow visually with columns and drag-and-drop cards.",
     "type": "external",
-    "icon": "SquareKanban",
+    "icon": "kanban-view",
     "link": "https://note.rafifmsn.com/kanban"
   },
   {
     "title": "Task",
     "description": "Easily add, edit, delete, and track your daily progress, preventing distractions.",
     "type": "external",
-    "icon": "ListTodo",
+    "icon": "list-check-3",
     "link": "https://note.rafifmsn.com/tasks"
   },
   {
     "title": "Link Shortener",
     "description": "Serverless and free link shortener leveraging Github as the database.",
     "type": "external",
-    "icon": "Link",
+    "icon": "links-line",
     "link": "https://s.rafifmsn.com"
   }
 ]

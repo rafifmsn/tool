@@ -137,7 +137,7 @@
   --success-foreground: var(--color-green-950);
   --warning: var(--color-amber-300);
   --warning-foreground: var(--color-amber-950);
-  --error: var(--color-red-800);
+  --error: var(--color-red-500);
   --error-foreground: var(--color-mist-50);
   --border: --alpha(var(--color-mist-50) / 10%);
   --input: --alpha(var(--color-mist-50) / 15%);

@@ -1,6 +1,6 @@
 ---
 import SelectPrimitive from "@starwind-ui/astro/select";
-import ChevronDown from "@tabler/icons/outline/chevron-down.svg";
+import RemixIcon from "@/components/RemixIcon.astro";
 import type { HTMLAttributes } from "astro/types";
 import type { VariantProps } from "tailwind-variants";
 import { selectTrigger, selectValue } from "./variants";
@@ -47,7 +47,7 @@ const {
         data-slot="select-icon"
       >
         <slot name="icon">
-          <ChevronDown />
+          <RemixIcon name="arrow-down-s-line" size={16} />
         </slot>
       </SelectPrimitive.Icon>
     )

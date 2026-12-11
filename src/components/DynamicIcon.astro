@@ -1,8 +1,13 @@
 ---
-const { name, size = 20, className = "" } = Astro.props;
+import RemixIcon from "./RemixIcon.astro";
 
-const icons = await import("@lucide/astro");
-const IconComponent = (icons as Record<string, any>)[name];
+interface Props {
+  name: string;
+  size?: number;
+  className?: string;
+}
+
+const { name, size = 20, className = "" } = Astro.props;
 ---
 
-{IconComponent && <IconComponent size={size} class={className} />}
+<RemixIcon name={name} size={size} class={className} />
