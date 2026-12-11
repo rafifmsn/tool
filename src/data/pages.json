@@ -42,6 +42,13 @@
     "icon": "Columns"
   },
   {
+    "slug": "document-viewer",
+    "title": "Document Viewer",
+    "description": "View local PDF, DOCX, and PPTX files in your browser with zoom and page controls.",
+    "type": "page",
+    "icon": "FileText"
+  },
+  {
     "title": "Markdown Editor",
     "description": "Edit/preview markdown with latex, mermaid, tabs, file-management, and more.",
     "type": "external",

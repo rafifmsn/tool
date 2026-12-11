@@ -40,7 +40,7 @@ const { subTitle, showSidebarToggle = false, showEditorActions = false } = Astro
     {subTitle && (
       <>
         <span class="text-muted-foreground text-xs">/</span>
-        <span class="text-sm text-muted-foreground">{subTitle}</span>
+        <a href={Astro.url.pathname} class="text-sm text-muted-foreground! hover:text-foreground! transition-colors no-underline">{subTitle}</a>
       </>
     )}
   </div>

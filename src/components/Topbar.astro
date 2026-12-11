@@ -10,7 +10,7 @@ const { title } = Astro.props;
   <div class="flex items-center gap-2 min-w-0">
     <a href="/" class="text-sm font-semibold text-foreground no-underline tracking-tight whitespace-nowrap">Tool</a>
     <span class="text-muted-foreground/60 text-xs shrink-0">/</span>
-    <span id="topbar-title" class="text-sm text-muted-foreground truncate">{title}</span>
+    <a id="topbar-title" href={Astro.url.pathname} class="text-sm text-muted-foreground! hover:text-foreground! transition-colors truncate">{title}</a>
   </div>
   <div class="flex items-center gap-2 shrink-0">
     <slot name="actions" />

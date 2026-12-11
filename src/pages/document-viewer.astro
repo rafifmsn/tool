@@ -1,0 +1,835 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import pages from "../data/pages.json";
+import { Button } from "@/components/starwind/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/starwind/select";
+
+const page = pages.find((p) => p.slug === "document-viewer")!;
+
+const zoomOptions = [
+  { value: "fit-width", label: "Fit Width" },
+  { value: "fit-page", label: "Fit Page" },
+  { value: "0.5", label: "50%" },
+  { value: "0.75", label: "75%" },
+  { value: "1", label: "100%" },
+  { value: "1.25", label: "125%" },
+  { value: "1.5", label: "150%" },
+  { value: "2", label: "200%" },
+];
+---
+
+<BaseLayout title={`${page.title} - Rafif Muchsin`} description={page.description}>
+  <Fragment slot="topbar-actions">
+    <div id="topbar-doc-actions" class="hidden items-center gap-2 [&:not(.hidden)]:flex">
+      <Button
+        id="btn-fullscreen"
+        variant="outline"
+        size="sm"
+        title="Toggle fullscreen"
+        aria-label="Toggle fullscreen"
+        class="h-7 w-7 p-0 cursor-pointer"
+      >
+        <svg id="icon-fs-enter" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg id="icon-fs-exit" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+      </Button>
+
+      <Button
+        id="btn-two-page"
+        variant="outline"
+        size="sm"
+        title="Toggle two-page view"
+        class="hidden md:inline-flex h-7 px-2.5 text-xs font-medium cursor-pointer gap-1.5"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
+        <span id="btn-two-page-label">2-Page</span>
+      </Button>
+    </div>
+
+    <Button
+      id="btn-open-another"
+      variant="outline"
+      size="sm"
+      class="h-7 px-2.5 text-xs font-medium cursor-pointer"
+    >
+      Open File
+    </Button>
+  </Fragment>
+
+  <!-- Empty / Dropzone State -->
+  <div id="empty-state" class="max-w-4xl mx-auto px-6 py-12 flex flex-col gap-6">
+    <div class="text-center max-w-xl mx-auto mb-2">
+      <h1 class="text-2xl lg:text-3xl font-bold tracking-tight mb-2">
+        {page.title}
+      </h1>
+      <p class="text-sm text-muted-foreground">
+        {page.description}
+      </p>
+    </div>
+
+    <div
+      id="dropzone"
+      class="flex flex-col items-center justify-center min-h-80 border-2 border-dashed border-border rounded-xl bg-card hover:bg-muted hover:border-outline transition-all cursor-pointer p-8 relative"
+    >
+      <input
+        type="file"
+        id="file-input"
+        accept=".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        class="absolute inset-0 opacity-0 cursor-pointer"
+      />
+      <div class="text-center flex flex-col items-center gap-3 select-none pointer-events-none">
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        <span class="text-sm font-semibold text-foreground">Drag or Click to Open a Document</span>
+        <span class="text-xs text-muted-foreground">Supports PDF, DOCX, and PPTX files locally in your browser</span>
+      </div>
+    </div>
+
+    <div id="dropzone-error" class="hidden rounded-lg border border-error/40 bg-error/10 px-3 py-2 text-xs text-error"></div>
+  </div>
+
+  <!-- Full-bleed Active Viewer State (Directly below top header) -->
+  <div id="viewer-wrapper" class="hidden flex-col w-full bg-background [&:not(.hidden)]:flex">
+    <!-- Sub-Toolbar -->
+    <div class="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur-xs px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Zoom Controls -->
+      <div class="flex items-center gap-1.5">
+        <Button
+          id="btn-zoom-out"
+          variant="outline"
+          size="sm"
+          title="Zoom out"
+          aria-label="Zoom out"
+          class="h-7 w-7 p-0 cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
+        </Button>
+
+        <Select id="zoom-select-root" defaultValue="fit-width" modal={false}>
+          <SelectTrigger
+            size="sm"
+            aria-label="Zoom level"
+            class="h-7 min-w-26 px-2.5 text-xs bg-background dark:bg-input/30 hover:bg-muted dark:hover:bg-input/50 cursor-pointer"
+          >
+            <SelectValue placeholder="Fit Width" />
+          </SelectTrigger>
+          <SelectContent size="sm" alignItemWithTrigger={false} class="border-border text-xs">
+            {zoomOptions.map((opt) => (
+              <SelectItem value={opt.value} class="text-xs">
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Button
+          id="btn-zoom-in"
+          variant="outline"
+          size="sm"
+          title="Zoom in"
+          aria-label="Zoom in"
+          class="h-7 w-7 p-0 cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </Button>
+      </div>
+
+      <!-- Right: Page Navigation -->
+      <div class="flex items-center gap-1.5">
+        <Button
+          id="btn-prev-page"
+          variant="outline"
+          size="sm"
+          title="Previous page"
+          aria-label="Previous page"
+          class="h-7 w-7 p-0 cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </Button>
+        <div class="flex items-center gap-1.5 px-1 text-xs font-mono">
+          <input
+            id="page-input"
+            type="number"
+            min="1"
+            value="1"
+            aria-label="Current page"
+            class="w-11 h-7 py-0 px-1 text-center rounded-md border dark:border-input bg-background dark:bg-input/30 text-xs font-mono text-foreground shadow-xs focus:outline-none focus:border-outline focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+          />
+          <span class="text-muted-foreground">/</span>
+          <span id="page-total" class="text-muted-foreground">1</span>
+        </div>
+        <Button
+          id="btn-next-page"
+          variant="outline"
+          size="sm"
+          title="Next page"
+          aria-label="Next page"
+          class="h-7 w-7 p-0 cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </Button>
+      </div>
+    </div>
+
+    <!-- Error Banner inside viewer -->
+    <div id="viewer-error" class="hidden mx-4 mt-3 rounded-lg border border-error/40 bg-error/10 px-3 py-2 text-xs text-error"></div>
+
+    <!-- Document Stage -->
+    <div class="relative flex-1 bg-muted/40">
+      <div
+        id="viewer-stage"
+        class="doc-stage overflow-auto h-[calc(100dvh-8.25rem)] p-4"
+      ></div>
+
+      <!-- Loading Overlay -->
+      <div
+        id="loading-overlay"
+        class="hidden absolute inset-0 bg-background/85 backdrop-blur-xs flex-col items-center justify-center gap-3 p-6 text-center [&:not(.hidden)]:flex"
+      >
+        <div class="w-6 h-6 rounded-full border-2 border-foreground border-t-transparent animate-spin"></div>
+        <p id="loading-text" class="text-xs font-medium text-foreground">Loading document...</p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .doc-stage {
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html:fullscreen footer {
+    display: none;
+  }
+
+  html:fullscreen .doc-stage {
+    height: calc(100dvh - 5.75rem);
+  }
+
+  .doc-pages-grid {
+    display: grid;
+    grid-template-columns: max-content;
+    justify-content: center;
+    align-items: start;
+    gap: 16px;
+    margin-inline: auto;
+    width: max-content;
+    min-width: 100%;
+    transform-origin: top center;
+  }
+
+  .doc-pages-grid.doc-grid-two {
+    grid-template-columns: repeat(2, max-content);
+    gap: 20px;
+  }
+
+  .doc-page {
+    background: #ffffff;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .doc-page-docx {
+    color: #111827;
+  }
+
+  .doc-page-docx section.docx {
+    background: #ffffff;
+    color: #111827;
+  }
+</style>
+
+<script>
+  import {
+    clampZoom,
+    detectDocumentFormat,
+    ZOOM_STEP,
+    type DocumentFormat,
+    type DocumentRenderer,
+    type ViewLayout,
+    type ZoomMode,
+  } from "../utils/document-viewer/types";
+  import { createDocumentRenderer } from "../utils/document-viewer/renderers";
+  import {
+    loadSessionDocument,
+    saveSessionDocument,
+    updateSessionState,
+  } from "../utils/document-viewer/session";
+  import { setButtonDisabled } from "../utils/dom";
+
+  const emptyState = document.getElementById("empty-state") as HTMLElement;
+  const dropzone = document.getElementById("dropzone") as HTMLElement;
+  const fileInput = document.getElementById("file-input") as HTMLInputElement;
+  const dropzoneError = document.getElementById("dropzone-error") as HTMLElement;
+
+  const viewerWrapper = document.getElementById("viewer-wrapper") as HTMLElement;
+  const viewerStage = document.getElementById("viewer-stage") as HTMLElement;
+  const viewerError = document.getElementById("viewer-error") as HTMLElement;
+  const loadingOverlay = document.getElementById("loading-overlay") as HTMLElement;
+  const loadingText = document.getElementById("loading-text") as HTMLElement;
+
+  const btnPrevPage = document.getElementById("btn-prev-page") as HTMLElement;
+  const btnNextPage = document.getElementById("btn-next-page") as HTMLElement;
+  const pageInput = document.getElementById("page-input") as HTMLInputElement;
+  const pageTotal = document.getElementById("page-total") as HTMLElement;
+
+  const btnZoomOut = document.getElementById("btn-zoom-out") as HTMLElement;
+  const btnZoomIn = document.getElementById("btn-zoom-in") as HTMLElement;
+  const zoomSelectRoot = document.getElementById("zoom-select-root") as HTMLElement;
+  const zoomValueEl = zoomSelectRoot.querySelector<HTMLElement>('[data-slot="select-value"]');
+
+  const topbarDocActions = document.getElementById("topbar-doc-actions") as HTMLElement;
+  const btnTwoPage = document.getElementById("btn-two-page") as HTMLElement;
+  const btnTwoPageLabel = document.getElementById("btn-two-page-label") as HTMLElement;
+  const btnFullscreen = document.getElementById("btn-fullscreen") as HTMLElement;
+  const iconFsEnter = document.getElementById("icon-fs-enter") as HTMLElement;
+  const iconFsExit = document.getElementById("icon-fs-exit") as HTMLElement;
+
+  const btnOpenAnother = document.getElementById("btn-open-another") as HTMLElement;
+
+  const PRESET_VALUES = new Set(["0.5", "0.75", "1", "1.25", "1.5", "2"]);
+
+  let activeRenderer: DocumentRenderer | null = null;
+  let currentPage = 1;
+  let zoomMode: ZoomMode = "fit-width";
+  let zoomScale = 1;
+  let viewLayout: ViewLayout = "single";
+  let sessionSaveTimer: number | null = null;
+  let resizeTimer: number | null = null;
+  let scrollRafId: number | null = null;
+
+  function showLoading(message: string) {
+    loadingText.textContent = message;
+    loadingOverlay.classList.remove("hidden");
+  }
+
+  function hideLoading() {
+    loadingOverlay.classList.add("hidden");
+  }
+
+  function showError(target: HTMLElement, message: string) {
+    target.textContent = message;
+    target.classList.remove("hidden");
+  }
+
+  function clearErrors() {
+    dropzoneError.classList.add("hidden");
+    viewerError.classList.add("hidden");
+  }
+
+  function setViewerMode(active: boolean) {
+    emptyState.classList.toggle("hidden", active);
+    viewerWrapper.classList.toggle("hidden", !active);
+    topbarDocActions.classList.toggle("hidden", !active);
+  }
+
+  function setSelectValue(value: string | null) {
+    zoomSelectRoot.dispatchEvent(
+      new CustomEvent("starwind:set-value", {
+        detail: { value, emit: false },
+      })
+    );
+  }
+
+  function syncZoomSelect(effectiveScale: number) {
+    if (zoomMode === "fit-width") {
+      setSelectValue("fit-width");
+      if (zoomValueEl) zoomValueEl.textContent = "Fit Width";
+      return;
+    }
+    if (zoomMode === "fit-page") {
+      setSelectValue("fit-page");
+      if (zoomValueEl) zoomValueEl.textContent = "Fit Page";
+      return;
+    }
+
+    const rounded = Math.round(effectiveScale * 100) / 100;
+    const key = String(rounded);
+    setSelectValue(PRESET_VALUES.has(key) ? key : null);
+    if (zoomValueEl) {
+      zoomValueEl.textContent = `${Math.round(effectiveScale * 100)}%`;
+    }
+  }
+
+  function syncPageControls() {
+    const total = activeRenderer?.pageCount ?? 1;
+    currentPage = Math.max(1, Math.min(currentPage, total));
+    pageInput.value = String(currentPage);
+    pageInput.max = String(total);
+    pageTotal.textContent = String(total);
+
+    setButtonDisabled(btnPrevPage, currentPage <= 1);
+    setButtonDisabled(btnNextPage, currentPage >= total);
+  }
+
+  function syncTwoPageButton() {
+    const isTwo = viewLayout === "two-page";
+    btnTwoPage.setAttribute("aria-pressed", String(isTwo));
+    btnTwoPageLabel.textContent = isTwo ? "1-Page" : "2-Page";
+  }
+
+  function syncFullscreenButton() {
+    const isFs = Boolean(document.fullscreenElement);
+    iconFsEnter.classList.toggle("hidden", isFs);
+    iconFsExit.classList.toggle("hidden", !isFs);
+    btnFullscreen.title = isFs ? "Exit fullscreen" : "Enter fullscreen";
+  }
+
+  function scheduleSessionStateUpdate() {
+    if (sessionSaveTimer !== null) {
+      window.clearTimeout(sessionSaveTimer);
+    }
+    sessionSaveTimer = window.setTimeout(() => {
+      updateSessionState({
+        page: currentPage,
+        zoomMode,
+        zoomScale,
+        viewLayout,
+      });
+    }, 250);
+  }
+
+  function scrollToPage(pageNum: number, instant = false) {
+    if (!activeRenderer) return;
+    const pages = activeRenderer.getPageElements();
+    const clamped = Math.max(1, Math.min(pageNum, pages.length));
+    const target = pages[clamped - 1];
+    if (!target) return;
+
+    currentPage = clamped;
+    syncPageControls();
+    target.scrollIntoView({
+      behavior: instant ? "auto" : "smooth",
+      block: "start",
+    });
+    scheduleSessionStateUpdate();
+  }
+
+  function detectVisiblePage() {
+    if (!activeRenderer) return;
+    const pages = activeRenderer.getPageElements();
+    if (pages.length === 0) return;
+
+    const stageRect = viewerStage.getBoundingClientRect();
+    const anchorY = stageRect.top + stageRect.height * 0.25;
+
+    let closestPage = currentPage;
+    let closestDist = Infinity;
+
+    for (let i = 0; i < pages.length; i++) {
+      const rect = pages[i].getBoundingClientRect();
+      const dist = Math.abs(rect.top - anchorY);
+      if (rect.top <= anchorY && rect.bottom >= anchorY) {
+        closestPage = i + 1;
+        break;
+      }
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestPage = i + 1;
+      }
+    }
+
+    if (closestPage !== currentPage) {
+      currentPage = closestPage;
+      syncPageControls();
+      scheduleSessionStateUpdate();
+    }
+  }
+
+  async function applyZoom(
+    nextMode: ZoomMode,
+    nextScale?: number,
+    forceHorizontalCenter = false
+  ) {
+    if (!activeRenderer) return;
+
+    const prevScrollW = viewerStage.scrollWidth;
+    const prevScrollH = viewerStage.scrollHeight;
+    const clientW = viewerStage.clientWidth;
+    const clientH = viewerStage.clientHeight;
+
+    const centerRatioX =
+      forceHorizontalCenter || prevScrollW <= clientW
+        ? 0.5
+        : (viewerStage.scrollLeft + clientW / 2) / prevScrollW;
+    const centerRatioY =
+      prevScrollH <= clientH
+        ? 0
+        : (viewerStage.scrollTop + clientH / 2) / prevScrollH;
+
+    zoomMode = nextMode;
+    if (typeof nextScale === "number") {
+      zoomScale = clampZoom(nextScale);
+    }
+
+    const effective = await activeRenderer.setZoom(zoomMode, zoomScale, viewLayout);
+    zoomScale = effective;
+    syncZoomSelect(effective);
+
+    const nextScrollW = viewerStage.scrollWidth;
+    const nextScrollH = viewerStage.scrollHeight;
+    viewerStage.scrollLeft = Math.max(0, centerRatioX * nextScrollW - clientW / 2);
+    if (centerRatioY > 0) {
+      viewerStage.scrollTop = Math.max(0, centerRatioY * nextScrollH - clientH / 2);
+    }
+    scheduleSessionStateUpdate();
+  }
+
+  async function openBuffer(
+    buffer: ArrayBuffer,
+    name: string,
+    format: DocumentFormat,
+    options?: {
+      initialPage?: number;
+      initialZoomMode?: ZoomMode;
+      initialZoomScale?: number;
+      initialViewLayout?: ViewLayout;
+      persist?: boolean;
+    }
+  ) {
+    clearErrors();
+
+    if (activeRenderer) {
+      activeRenderer.destroy();
+      activeRenderer = null;
+    }
+
+    zoomMode = options?.initialZoomMode ?? "fit-width";
+    zoomScale = options?.initialZoomScale ?? 1;
+    viewLayout = options?.initialViewLayout ?? viewLayout;
+    currentPage = options?.initialPage ?? 1;
+
+    document.title = `${name} - Document Viewer`;
+
+    setViewerMode(true);
+    showLoading(`Loading ${format.toUpperCase()} document...`);
+
+    const renderer = createDocumentRenderer(format, buffer, name);
+    activeRenderer = renderer;
+
+    try {
+      await renderer.render(viewerStage, zoomMode, zoomScale, viewLayout, {
+        onProgress: (msg) => {
+          loadingText.textContent = msg;
+        },
+      });
+
+      zoomScale = renderer.getEffectiveScale();
+      syncZoomSelect(zoomScale);
+      syncPageControls();
+      syncTwoPageButton();
+      viewerStage.scrollLeft = Math.max(
+        0,
+        (viewerStage.scrollWidth - viewerStage.clientWidth) / 2
+      );
+      if (currentPage > 1) {
+        scrollToPage(currentPage, true);
+      } else {
+        viewerStage.scrollTop = 0;
+      }
+
+      if (options?.persist !== false) {
+        saveSessionDocument({
+          name,
+          format,
+          buffer,
+          page: currentPage,
+          zoomMode,
+          zoomScale,
+          viewLayout,
+        });
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to render document.";
+      showError(viewerError, `Could not open "${name}": ${msg}`);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  async function handleFile(file: File) {
+    clearErrors();
+    const format = detectDocumentFormat(file.name, file.type);
+    if (!format) {
+      const msg =
+        "Unsupported file format. Please select a PDF (.pdf), Word (.docx), or PowerPoint (.pptx) file.";
+      showError(
+        viewerWrapper.classList.contains("hidden") ? dropzoneError : viewerError,
+        msg
+      );
+      return;
+    }
+
+    const buffer = await file.arrayBuffer();
+    await openBuffer(buffer, file.name, format);
+  }
+
+  // File input & Drag-and-Drop
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files?.[0];
+    if (file) {
+      void handleFile(file);
+    }
+    fileInput.value = "";
+  });
+
+  btnOpenAnother.addEventListener("click", () => {
+    fileInput.click();
+  });
+
+  function preventDefaults(e: DragEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  ["dragenter", "dragover"].forEach((ev) => {
+    window.addEventListener(ev, (e) => {
+      preventDefaults(e as DragEvent);
+      dropzone.classList.add("border-foreground", "bg-muted");
+    });
+  });
+
+  ["dragleave", "drop"].forEach((ev) => {
+    window.addEventListener(ev, (e) => {
+      preventDefaults(e as DragEvent);
+      dropzone.classList.remove("border-foreground", "bg-muted");
+    });
+  });
+
+  window.addEventListener("drop", (e) => {
+    const file = e.dataTransfer?.files?.[0];
+    if (file) {
+      void handleFile(file);
+    }
+  });
+
+  // Page Navigation
+  btnPrevPage.addEventListener("click", () => {
+    scrollToPage(currentPage - 1);
+  });
+
+  btnNextPage.addEventListener("click", () => {
+    scrollToPage(currentPage + 1);
+  });
+
+  pageInput.addEventListener("change", () => {
+    const parsed = parseInt(pageInput.value, 10);
+    if (Number.isFinite(parsed)) {
+      scrollToPage(parsed);
+    } else {
+      syncPageControls();
+    }
+  });
+
+  viewerStage.addEventListener(
+    "scroll",
+    () => {
+      if (scrollRafId !== null) return;
+      scrollRafId = window.requestAnimationFrame(() => {
+        scrollRafId = null;
+        detectVisiblePage();
+      });
+    },
+    { passive: true }
+  );
+
+  // Zoom Controls
+  btnZoomOut.addEventListener("click", () => {
+    const base = activeRenderer?.getEffectiveScale() ?? zoomScale;
+    void applyZoom("custom", clampZoom(base - ZOOM_STEP));
+  });
+
+  btnZoomIn.addEventListener("click", () => {
+    const base = activeRenderer?.getEffectiveScale() ?? zoomScale;
+    void applyZoom("custom", clampZoom(base + ZOOM_STEP));
+  });
+
+  zoomSelectRoot.addEventListener("starwind:value-change", (e) => {
+    const val = (e as CustomEvent<{ value?: string | null }>).detail?.value;
+    if (!val) return;
+    if (val === "fit-width" || val === "fit-page") {
+      void applyZoom(val, undefined, true);
+    } else {
+      const numeric = parseFloat(val);
+      if (Number.isFinite(numeric)) {
+        void applyZoom("custom", numeric);
+      }
+    }
+  });
+
+  // 2-Page Toggle (Desktop)
+  btnTwoPage.addEventListener("click", () => {
+    viewLayout = viewLayout === "single" ? "two-page" : "single";
+    syncTwoPageButton();
+    void applyZoom(zoomMode, zoomScale, true);
+  });
+
+  // Fullscreen Toggle
+  if (!document.fullscreenEnabled) {
+    btnFullscreen.classList.add("hidden");
+  } else {
+    btnFullscreen.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (err) {
+        console.warn("Fullscreen toggle failed:", err);
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      syncFullscreenButton();
+      if (
+        activeRenderer &&
+        (zoomMode === "fit-width" || zoomMode === "fit-page")
+      ) {
+        void applyZoom(zoomMode, zoomScale, true);
+      }
+    });
+  }
+
+  // Responsive Resize Refit
+  window.addEventListener("resize", () => {
+    if (!activeRenderer) return;
+    if (resizeTimer !== null) {
+      window.clearTimeout(resizeTimer);
+    }
+    resizeTimer = window.setTimeout(() => {
+      if (
+        zoomMode === "fit-width" ||
+        zoomMode === "fit-page" ||
+        viewLayout === "two-page"
+      ) {
+        void applyZoom(zoomMode, zoomScale, true);
+      }
+    }, 180);
+  });
+
+  // Desktop Ctrl/Cmd + Wheel Zoom
+  viewerStage.addEventListener(
+    "wheel",
+    (e) => {
+      if (!activeRenderer || (!e.ctrlKey && !e.metaKey)) return;
+      e.preventDefault();
+      const base = activeRenderer.getEffectiveScale();
+      const delta = e.deltaY < 0 ? 0.15 : -0.15;
+      void applyZoom("custom", clampZoom(base + delta));
+    },
+    { passive: false }
+  );
+
+  // Mobile 2-Finger Pinch-to-Zoom on Document Stage
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+  let pinchRatio = 1;
+  let isPinching = false;
+
+  function touchDistance(t1: Touch, t2: Touch): number {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  }
+
+  viewerStage.addEventListener(
+    "touchstart",
+    (e) => {
+      if (!activeRenderer || e.touches.length !== 2) return;
+      isPinching = true;
+      pinchStartDist = touchDistance(e.touches[0], e.touches[1]);
+      pinchStartScale = activeRenderer.getEffectiveScale();
+      pinchRatio = 1;
+    },
+    { passive: true }
+  );
+
+  viewerStage.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!isPinching || !activeRenderer || e.touches.length !== 2) return;
+      e.preventDefault();
+      const dist = touchDistance(e.touches[0], e.touches[1]);
+      if (pinchStartDist <= 0) return;
+      const targetScale = clampZoom(pinchStartScale * (dist / pinchStartDist));
+      pinchRatio = targetScale / pinchStartScale;
+
+      const grid = viewerStage.querySelector<HTMLElement>(".doc-pages-grid");
+      if (grid) {
+        grid.style.transform = `scale(${pinchRatio})`;
+      }
+    },
+    { passive: false }
+  );
+
+  const finishPinch = () => {
+    if (!isPinching || !activeRenderer) return;
+    isPinching = false;
+    const grid = viewerStage.querySelector<HTMLElement>(".doc-pages-grid");
+    if (grid) {
+      grid.style.transform = "";
+    }
+    const finalScale = clampZoom(pinchStartScale * pinchRatio);
+    if (Math.abs(finalScale - pinchStartScale) >= 0.03) {
+      void applyZoom("custom", finalScale);
+    }
+  };
+
+  viewerStage.addEventListener("touchend", finishPinch, { passive: true });
+  viewerStage.addEventListener("touchcancel", finishPinch, { passive: true });
+
+  // Keyboard Shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (!activeRenderer) return;
+    const target = e.target as HTMLElement | null;
+    const inInput =
+      target?.tagName === "INPUT" ||
+      target?.tagName === "TEXTAREA" ||
+      target?.tagName === "SELECT";
+
+    if ((e.ctrlKey || e.metaKey) && (e.key === "=" || e.key === "+")) {
+      e.preventDefault();
+      void applyZoom("custom", clampZoom(activeRenderer.getEffectiveScale() + ZOOM_STEP));
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "-") {
+      e.preventDefault();
+      void applyZoom("custom", clampZoom(activeRenderer.getEffectiveScale() - ZOOM_STEP));
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "0") {
+      e.preventDefault();
+      void applyZoom("fit-width", undefined, true);
+      return;
+    }
+
+    if (inInput) return;
+
+    if (e.key === "ArrowLeft" || e.key === "PageUp") {
+      e.preventDefault();
+      scrollToPage(currentPage - 1);
+    } else if (e.key === "ArrowRight" || e.key === "PageDown") {
+      e.preventDefault();
+      scrollToPage(currentPage + 1);
+    }
+  });
+
+  // Restore document from this tab's sessionStorage on reload
+  const restored = loadSessionDocument();
+  if (restored) {
+    void openBuffer(restored.buffer, restored.name, restored.format, {
+      initialPage: restored.page,
+      initialZoomMode: restored.zoomMode,
+      initialZoomScale: restored.zoomScale,
+      initialViewLayout: restored.viewLayout,
+      persist: false,
+    });
+  }
+</script>

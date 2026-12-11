@@ -49,10 +49,10 @@ import {
                 >
 
                 <Select id="prefix-select" name="prefix" defaultValue="custom_unregistered">
-                    <SelectTrigger class="min-w-50 w-full sm:w-auto bg-background border-border rounded-xl px-4 py-3 text-sm text-foreground">
+                    <SelectTrigger size="sm" class="min-w-50 w-full sm:w-auto rounded-lg px-3">
                         <SelectValue placeholder="Select Option" />
                     </SelectTrigger>
-                    <SelectContent class="bg-popover border-border">
+                    <SelectContent size="sm" alignItemWithTrigger={false} class="border-border">
                         <SelectGroup id="prefix-select-group">
                             <SelectItem value="custom_unregistered">Custom (Unregistered)</SelectItem>
                         </SelectGroup>
@@ -510,16 +510,17 @@ import {
             const res = await fetch("/domains.json");
             configList = await res.json();
 
-            const customOpt = `<div data-sw-select-item role="option" aria-selected="false" tabindex="-1" class="data-highlighted:bg-accent data-highlighted:text-accent-foreground focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-default items-center gap-2 rounded-xl py-2 px-4 outline-none select-none text-sm text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer" data-slot="select-item" data-value="custom_unregistered">
-                <div class="flex flex-1 shrink-0 gap-2 whitespace-nowrap" data-slot="select-item-text">Custom (Unregistered)</div>
-            </div>`;
+            const renderOption = (val: string, label: string) =>
+                `<div data-sw-select-item role="option" aria-selected="false" tabindex="-1" class="data-highlighted:bg-accent data-highlighted:text-accent-foreground focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 group/select-item [&>svg]:size-4 [&>svg]:shrink-0" data-slot="select-item" data-value="${val}">
+                    <div class="flex flex-1 shrink-0 gap-2 whitespace-nowrap" data-slot="select-item-text">${label}</div>
+                    <span class="pointer-events-none absolute right-2 flex size-4 items-center justify-center opacity-0 transition-opacity data-[state=checked]:opacity-100 data-visible:opacity-100 data-hidden:opacity-0 [&>svg]:size-4 [&>svg]:shrink-0" data-sw-select-item-indicator data-slot="select-item-indicator">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M5 12l5 5l10 -10"/></svg>
+                    </span>
+                </div>`;
+
+            const customOpt = renderOption("custom_unregistered", "Custom (Unregistered)");
             const presetOpts = configList
-                .map(
-                    (c) =>
-                        `<div data-sw-select-item role="option" aria-selected="false" tabindex="-1" class="data-highlighted:bg-accent data-highlighted:text-accent-foreground focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-default items-center gap-2 rounded-xl py-2 px-4 outline-none select-none text-sm text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer" data-slot="select-item" data-value="${sanitizeString(c.prefix)}">
-                            <div class="flex flex-1 shrink-0 gap-2 whitespace-nowrap" data-slot="select-item-text">${sanitizeString(c.name)}</div>
-                        </div>`,
-                )
+                .map((c) => renderOption(sanitizeString(c.prefix), sanitizeString(c.name)))
                 .join("");
 
             const selectGroup = document.getElementById("prefix-select-group");
