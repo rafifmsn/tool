@@ -190,7 +190,7 @@ export class KanbanCardComponent {
         "w-full min-h-[60px] rounded border border-border bg-background px-2 py-1 text-xs text-muted-foreground outline-none focus:border-outline resize-y";
       descInput.style.maxHeight = "160px";
       descInput.value = this.card.description || "";
-      descInput.placeholder = "Description (optional)";
+      descInput.placeholder = "Description";
       descInput.rows = 2;
 
       titleInput.addEventListener("mousedown", (e) => e.stopPropagation());
