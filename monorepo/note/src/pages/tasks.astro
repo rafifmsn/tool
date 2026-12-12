@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { Plus, Trash2, Pencil, Check } from '@lucide/astro';
+import RemixIcon from '../components/RemixIcon.astro';
 import Topbar from '../components/navigation/Topbar.astro';
 ---
 
@@ -10,7 +10,7 @@ import Topbar from '../components/navigation/Topbar.astro';
       <!-- Topbar -->
       <Topbar subTitle="Tasks">
         <button id="btn-clear-all" class="flex items-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-error border border-error/30 hover:bg-error/10 transition-colors cursor-pointer" title="Clear all tasks">
-          <Trash2 size={12} />
+          <RemixIcon name="delete-bin-line" size={12} />
           <span>Clear All</span>
         </button>
       </Topbar>
@@ -31,7 +31,7 @@ import Topbar from '../components/navigation/Topbar.astro';
               id="btn-add-task"
               class="flex items-center justify-center gap-1.5 h-8.5 px-4 rounded-md text-sm font-medium bg-foreground text-background hover:bg-foreground/90 transition-colors cursor-pointer"
             >
-              <Plus size={14} />
+              <RemixIcon name="add-line" size={14} />
               <span>Add</span>
             </button>
           </div>

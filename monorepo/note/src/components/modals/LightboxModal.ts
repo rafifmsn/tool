@@ -31,7 +31,8 @@ export class LightboxModal {
     const closeBtn = document.createElement("button");
     closeBtn.className =
       "absolute top-4 right-4 icon-btn bg-popover w-8 h-8 rounded-full";
-    closeBtn.innerHTML = '<span class="text-sm leading-none">✕</span>';
+    closeBtn.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 10.587l4.95-4.95l1.414 1.414l-4.95 4.95l4.95 4.95l-1.415 1.414l-4.95-4.95l-4.949 4.95l-1.414-1.415l4.95-4.95l-4.95-4.95L7.05 5.638z"/></svg>';
     closeBtn.setAttribute("aria-label", "Close");
     closeBtn.addEventListener("click", () => this.close());
 

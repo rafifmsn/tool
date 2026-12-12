@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { Download, Upload } from '@lucide/astro';
+import RemixIcon from '../components/RemixIcon.astro';
 import Topbar from '../components/navigation/Topbar.astro';
 ---
 
@@ -10,11 +10,11 @@ import Topbar from '../components/navigation/Topbar.astro';
       <!-- Topbar (minimal) -->
       <Topbar subTitle="Kanban">
         <button id="btn-import-kanban" class="flex items-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border hover:bg-muted transition-colors cursor-pointer" title="Import Kanban cards">
-          <Upload size={12} />
+          <RemixIcon name="upload-2-line" size={12} />
           <span>Import</span>
         </button>
         <button id="btn-export-kanban" class="flex items-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium bg-secondary text-secondary-foreground border border-border hover:bg-muted transition-colors cursor-pointer" title="Export Kanban cards">
-          <Download size={12} />
+          <RemixIcon name="download-2-line" size={12} />
           <span>Export</span>
         </button>
       </Topbar>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import DynamicIcon from "../components/DynamicIcon.astro";
+import RemixIcon from "../components/RemixIcon.astro";
 import rawPages from "../data/pages.json";
 import { Button } from "@/components/starwind/button";
 import { Input } from "@/components/starwind/input";
@@ -33,7 +34,7 @@ const pages = rawPages as PageItem[];
     <div class="w-full max-w-xl mx-auto mb-10 flex flex-col gap-4">
       <div class="relative">
         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-muted-foreground z-10">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <RemixIcon name="search-line" size={16} />
         </span>
         <Input
           type="text"
@@ -46,7 +47,7 @@ const pages = rawPages as PageItem[];
           class="absolute inset-y-0 right-0 items-center pr-3.5 text-muted-foreground hover:text-foreground hidden cursor-pointer z-10 [&:not(.hidden)]:flex"
           aria-label="Clear search"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <RemixIcon name="close-line" size={16} />
         </button>
       </div>
 
@@ -120,7 +121,7 @@ const pages = rawPages as PageItem[];
 
       <!-- Empty State -->
       <div id="empty-state" class="hidden text-center py-16 flex-col items-center gap-3 [&:not(.hidden)]:flex">
-        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg>
+        <RemixIcon name="search-line" size={36} class="text-muted-foreground" />
         <span class="text-sm text-muted-foreground">No tools match your query</span>
       </div>
     </section>

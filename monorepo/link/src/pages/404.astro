@@ -1,6 +1,6 @@
 ---
 import Layout from "../layout/Layout.astro";
-import { LoaderCircle, ArrowRight } from "@lucide/astro";
+import RemixIcon from "@/components/RemixIcon.astro";
 import { Button } from "@/components/starwind/button";
 ---
 
@@ -10,7 +10,7 @@ import { Button } from "@/components/starwind/button";
         class="flex-1 flex flex-col items-center justify-center p-4 space-y-6"
     >
         <div class="text-white">
-            <LoaderCircle class="w-12 h-12 animate-spin" />
+            <RemixIcon name="loader-4-line" size={48} class="w-12 h-12 animate-spin" />
         </div>
         <p class="text-neutral-400 italic">Locating link...</p>
     </div>
@@ -86,7 +86,7 @@ import { Button } from "@/components/starwind/button";
             class="px-8 rounded-full font-semibold"
         >
             <span id="btn-text">Proceed Now</span>
-            <ArrowRight class="w-4 h-4" />
+            <RemixIcon name="arrow-right-line" size={16} class="w-4 h-4" />
         </Button>
     </div>
 </Layout>

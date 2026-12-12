@@ -19,7 +19,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             >Note</a
           >
           <span class="text-muted-foreground text-xs">/</span>
-          <span class="text-sm text-muted-foreground">Shared Note</span>
+          <a
+            href=""
+            onclick="window.location.reload(); return false;"
+            class="text-sm text-muted-foreground! hover:text-foreground! transition-colors no-underline"
+            >Shared Note</a
+          >
         </div>
         <button
           id="btn-add-to-editor"
