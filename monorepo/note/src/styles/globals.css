@@ -396,8 +396,8 @@
 
 /* CodeMirror Editor Styling (Shared across index, share, and scratch pages) */
 :is(#editor-container, #share-editor-container, #scratch-editor-container),
-:is(#editor-container, #share-editor-container, #scratch-editor-container) [class*="editor"],
-:is(#editor-container, #share-editor-container, #scratch-editor-container) [class*="cm-"] {
+:is(#editor-container, #share-editor-container, #scratch-editor-container) .cm-editor,
+:is(#editor-container, #share-editor-container, #scratch-editor-container) .cm-scroller {
   background-color: var(--card) !important;
   color: var(--foreground) !important;
   font-family: var(--font-mono) !important;
