@@ -55,7 +55,7 @@ const pages = rawPages as PageItem[];
       <div class="flex flex-wrap items-center justify-center gap-2" id="category-filters">
         <Button
           data-category="all"
-          variant="default"
+          variant="primary"
           size="sm"
           class="h-8 px-4 rounded-lg text-xs font-semibold shadow-xs"
         >
@@ -192,7 +192,7 @@ const pages = rawPages as PageItem[];
       // Update pill classes
       filterButtons.forEach((b) => {
         if (b === btn) {
-          b.className = "inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 transition-all outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 h-8 px-4 text-xs bg-foreground text-background hover:bg-foreground/90 focus-visible:ring-outline/50 shadow-xs";
+          b.className = "inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 transition-all outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 h-8 px-4 text-xs bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary/50 shadow-xs";
         } else {
           b.className = "inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 transition-all outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 h-8 px-4 text-xs dark:border-input focus-visible:ring-outline/50 bg-background dark:bg-input/30 focus-visible:border-outline hover:bg-muted dark:hover:bg-input/50 hover:text-foreground border shadow-xs text-muted-foreground";
         }

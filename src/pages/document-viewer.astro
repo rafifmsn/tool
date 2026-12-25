@@ -191,7 +191,7 @@ const zoomOptions = [
         id="loading-overlay"
         class="hidden absolute inset-0 bg-background/85 backdrop-blur-xs flex-col items-center justify-center gap-3 p-6 text-center [&:not(.hidden)]:flex"
       >
-        <div class="w-6 h-6 rounded-full border-2 border-foreground border-t-transparent animate-spin"></div>
+        <div class="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
         <p id="loading-text" class="text-xs font-medium text-foreground">Loading document...</p>
       </div>
     </div>
@@ -594,14 +594,14 @@ const zoomOptions = [
   ["dragenter", "dragover"].forEach((ev) => {
     window.addEventListener(ev, (e) => {
       preventDefaults(e as DragEvent);
-      dropzone.classList.add("border-foreground", "bg-muted");
+      dropzone.classList.add("border-primary", "bg-muted");
     });
   });
 
   ["dragleave", "drop"].forEach((ev) => {
     window.addEventListener(ev, (e) => {
       preventDefaults(e as DragEvent);
-      dropzone.classList.remove("border-foreground", "bg-muted");
+      dropzone.classList.remove("border-primary", "bg-muted");
     });
   });
 
