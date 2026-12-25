@@ -23,7 +23,7 @@ const page = pages.find((p) => p.slug === "qr-code")!;
         <div class="flex border-b border-border w-fit mx-auto gap-2 p-1 bg-muted rounded-xl mb-4">
             <Button
                 id="tab-generate"
-                variant="default"
+                variant="primary"
                 size="sm"
                 class="px-6 font-semibold shadow-xs"
             >
@@ -94,7 +94,7 @@ const page = pages.find((p) => p.slug === "qr-code")!;
                     </div>
                     <Button
                         id="btn-download-qr"
-                        variant="default"
+                        variant="primary"
                         size="sm"
                         class="w-full font-semibold"
                         disabled
@@ -125,7 +125,7 @@ const page = pages.find((p) => p.slug === "qr-code")!;
                             <button
                                 id="btn-mode-camera"
                                 type="button"
-                                class="px-3 py-1 font-semibold rounded-md transition-all bg-foreground text-background shadow-xs cursor-pointer"
+                                class="px-3 py-1 font-semibold rounded-md transition-all bg-primary text-primary-foreground shadow-xs cursor-pointer"
                             >
                                 Camera
                             </button>
@@ -167,7 +167,7 @@ const page = pages.find((p) => p.slug === "qr-code")!;
                                 </span>
                                 <Button
                                     id="btn-start-scanner"
-                                    variant="default"
+                                    variant="primary"
                                     size="sm"
                                     class="mt-2 font-semibold px-6"
                                 >
@@ -350,7 +350,7 @@ const page = pages.find((p) => p.slug === "qr-code")!;
                                     href=""
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    variant="default"
+                                    variant="primary"
                                     size="sm"
                                     class="flex-1 font-semibold no-underline text-center"
                                 >
@@ -497,7 +497,7 @@ const page = pages.find((p) => p.slug === "qr-code")!;
         updateCameraUI(false);
 
         tabGenerate.className =
-            "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 transition-all outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 h-9 px-6 text-sm bg-foreground text-background hover:bg-foreground/90 focus-visible:ring-outline/50 shadow-xs";
+            "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 transition-all outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 h-9 px-6 text-sm bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary/50 shadow-xs";
         tabScan.className =
             "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 transition-all outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 h-9 px-6 text-sm hover:bg-muted hover:text-foreground focus-visible:ring-outline/50 text-muted-foreground";
 
@@ -510,7 +510,7 @@ const page = pages.find((p) => p.slug === "qr-code")!;
         activeTab = "scan";
 
         tabScan.className =
-            "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 transition-all outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 h-9 px-6 text-sm bg-foreground text-background hover:bg-foreground/90 focus-visible:ring-outline/50 shadow-xs";
+            "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 transition-all outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 h-9 px-6 text-sm bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-primary/50 shadow-xs";
         tabGenerate.className =
             "inline-flex items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap [&_svg]:pointer-events-none [&_svg]:shrink-0 transition-all outline-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 h-9 px-6 text-sm hover:bg-muted hover:text-foreground focus-visible:ring-outline/50 text-muted-foreground";
 
@@ -522,7 +522,7 @@ const page = pages.find((p) => p.slug === "qr-code")!;
     function switchScannerMode(mode: "camera" | "upload") {
         if (mode === "camera") {
             btnModeCamera.className =
-                "px-3 py-1 font-semibold rounded-md transition-all bg-foreground text-background shadow-xs cursor-pointer";
+                "px-3 py-1 font-semibold rounded-md transition-all bg-primary text-primary-foreground shadow-xs cursor-pointer";
             btnModeUpload.className =
                 "px-3 py-1 font-semibold rounded-md transition-all text-muted-foreground hover:text-foreground cursor-pointer";
             scannerCameraPanel.classList.remove("hidden");
@@ -531,7 +531,7 @@ const page = pages.find((p) => p.slug === "qr-code")!;
             cameraScanner.stop();
             updateCameraUI(false);
             btnModeUpload.className =
-                "px-3 py-1 font-semibold rounded-md transition-all bg-foreground text-background shadow-xs cursor-pointer";
+                "px-3 py-1 font-semibold rounded-md transition-all bg-primary text-primary-foreground shadow-xs cursor-pointer";
             btnModeCamera.className =
                 "px-3 py-1 font-semibold rounded-md transition-all text-muted-foreground hover:text-foreground cursor-pointer";
             scannerUploadPanel.classList.remove("hidden");

@@ -24,10 +24,6 @@
     color-scheme: dark;
   }
 
-  ::selection {
-    background-color: var(--accent);
-  }
-
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;

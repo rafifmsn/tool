@@ -33,9 +33,6 @@
   :root {
     color-scheme: dark;
   }
-  ::selection {
-    background-color: var(--accent);
-  }
 
   ::-webkit-scrollbar {
     width: 6px;
@@ -427,9 +424,8 @@
   border-left: 2px solid var(--syntax-function) !important;
 }
 
-:is(#editor-container, #share-editor-container, #scratch-editor-container) ::selection,
 :is(#editor-container, #share-editor-container, #scratch-editor-container) [class*="selectionBackground"] {
-  background-color: var(--accent) !important;
+  background-color: color-mix(in oklch, var(--primary) 22%, transparent) !important;
 }
 
 :is(#editor-container, #share-editor-container, #scratch-editor-container) [class*="keyword"],

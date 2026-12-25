@@ -65,7 +65,7 @@ const page = pages.find((p) => p.slug === "background-remover")!;
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-semibold text-foreground">Preview</h3>
             <div class="flex items-center gap-1.5">
-              <Button id="btn-view-result" variant="default" size="sm" class="h-7 px-2.5 text-xs font-medium cursor-pointer">
+              <Button id="btn-view-result" variant="primary" size="sm" class="h-7 px-2.5 text-xs font-medium cursor-pointer">
                 Result
               </Button>
               <Button id="btn-view-original" variant="outline" size="sm" class="h-7 px-2.5 text-xs font-medium cursor-pointer">
@@ -85,12 +85,12 @@ const page = pages.find((p) => p.slug === "background-remover")!;
               id="processing-overlay"
               class="hidden absolute inset-0 bg-background/85 backdrop-blur-xs flex-col items-center justify-center gap-3 p-6 text-center [&:not(.hidden)]:flex"
             >
-              <div class="w-6 h-6 rounded-full border-2 border-foreground border-t-transparent animate-spin"></div>
+              <div class="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
               <p id="status-text" class="text-xs font-medium text-foreground">
                 Initializing model...
               </p>
               <div id="progress-track" class="w-full max-w-xs h-1.5 bg-muted rounded-full overflow-hidden hidden">
-                <div id="progress-bar" class="h-full bg-foreground" style="width: 0%"></div>
+                <div id="progress-bar" class="h-full bg-primary" style="width: 0%"></div>
               </div>
               <p id="status-subtext" class="text-[11px] text-muted-foreground font-mono"></p>
             </div>
@@ -167,7 +167,7 @@ const page = pages.find((p) => p.slug === "background-remover")!;
             <div class="flex flex-col gap-2 pt-2">
               <Button
                 id="btn-download-png"
-                variant="default"
+                variant="primary"
                 size="sm"
                 class="w-full font-semibold cursor-pointer"
                 disabled
@@ -330,9 +330,9 @@ const page = pages.find((p) => p.slug === "background-remover")!;
   }
 
   const DEFAULT_BTN_CLASSES = [
-    "bg-foreground",
-    "text-background",
-    "hover:bg-foreground/90",
+    "bg-primary",
+    "text-primary-foreground",
+    "hover:bg-primary/90",
   ];
   const OUTLINE_BTN_CLASSES = [
     "dark:border-input",

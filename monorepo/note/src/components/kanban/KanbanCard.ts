@@ -227,7 +227,7 @@ export class KanbanCardComponent {
 
       const saveBtn = document.createElement("button");
       saveBtn.className =
-        "rounded bg-foreground text-background px-2.5 py-1 text-xs font-medium hover:bg-foreground/90 transition-colors cursor-pointer";
+        "rounded bg-primary text-primary-foreground px-2.5 py-1 text-xs font-medium hover:bg-primary/90 transition-colors cursor-pointer";
       saveBtn.textContent = "Save";
       saveBtn.addEventListener("click", (e) => {
         e.stopPropagation();

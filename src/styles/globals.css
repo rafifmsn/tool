@@ -69,6 +69,10 @@ a[data-slot="button"][class*="text-background"] {
   color: var(--background);
 }
 
+a[data-slot="button"][class*="text-primary-foreground"] {
+  color: var(--primary-foreground);
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--muted-foreground) !important;
