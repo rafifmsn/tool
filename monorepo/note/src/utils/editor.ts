@@ -50,9 +50,11 @@ export class Editor {
           ".cm-cursor": {
             borderLeftColor: "var(--syntax-function)",
           },
-          ".cm-selectionBackground": {
-            backgroundColor: "var(--accent) !important",
-          },
+          "&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground":
+            {
+              backgroundColor:
+                "color-mix(in oklch, var(--primary) 22%, transparent) !important",
+            },
           ".cm-content": {
             caretColor: "var(--foreground)",
           },
